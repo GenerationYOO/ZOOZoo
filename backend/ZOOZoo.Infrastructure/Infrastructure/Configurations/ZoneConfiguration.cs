@@ -28,11 +28,16 @@ namespace ZOOZoo.Infrastructure.Configurations
             builder.Property(z => z.MinVisitorAge)
                 .IsRequired();
 
-            builder.Property(z => z.OpenFrom)
-                .IsRequired();
+            builder.ComplexProperty(z => z.OpeningHours, hours =>
+            {
+                hours.Property(h => h.Start)
+                    .HasColumnName("OpenFrom")
+                    .IsRequired();
 
-            builder.Property(z => z.OpenTo)
-                .IsRequired();
+                hours.Property(h => h.End)
+                    .HasColumnName("OpenTo")
+                    .IsRequired();
+            });
 
             builder.Property(z => z.IsAvailable)
                 .IsRequired();
