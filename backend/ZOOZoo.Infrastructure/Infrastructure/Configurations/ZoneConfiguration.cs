@@ -14,7 +14,7 @@ namespace ZOOZoo.Infrastructure.Configurations
 
             builder.Property(z => z.Name)
                 .IsRequired()
-                .HasMaxLength(100);
+                .HasMaxLength(Zone.MaxNameLength);
 
             builder.Property(z => z.AccessPolicyCode)
                 .IsRequired();
