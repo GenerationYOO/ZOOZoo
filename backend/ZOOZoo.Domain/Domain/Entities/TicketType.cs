@@ -39,6 +39,10 @@ namespace ZOOZoo.Domain.Entities
             {
                 name, code
             };
+
+            name = name.Trim();
+            code = code.Trim();
+
             foreach (var checkedElement in verifiedInputData)
                 ArgumentException.ThrowIfNullOrWhiteSpace(checkedElement);
 
