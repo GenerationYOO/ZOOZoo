@@ -1,4 +1,5 @@
 ﻿using ZOOZoo.Domain.Domain.Enums;
+using ZOOZoo.Domain.Domain.SharedCode;
 using ZOOZoo.Domain.Enums;
 
 namespace ZOOZoo.Domain.Entities
@@ -28,9 +29,12 @@ namespace ZOOZoo.Domain.Entities
             decimal basePrice, AccessLevel accessLevel,
             PricingStrategy pricingStrategyCode) 
         {
+            if (id <= 0)
+                throw new ArgumentOutOfRangeException("Идентификатор должен быть положительным!");
             if (basePrice < 0)
-                throw new ArgumentException("Цена билета должна быть неотрицательной!");
-
+                throw new ArgumentOutOfRangeException("Цена билета должна быть неотрицательной!");
+            ValidationEnum<AccessLevel>.ValidateEnum(accessLevel, nameof(accessLevel));
+            ValidationEnum<PricingStrategy>.ValidateEnum(pricingStrategyCode, nameof(pricingStrategyCode));
             var verifiedInputData = new List<string>
             {
                 name, code
@@ -40,6 +44,8 @@ namespace ZOOZoo.Domain.Entities
 
             return new TicketType(id, code, name, basePrice, accessLevel, pricingStrategyCode);        
         }
+
+        
 
         public void ChangeBasePrice(decimal newPrice)
         {
