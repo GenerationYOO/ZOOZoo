@@ -30,9 +30,9 @@ namespace ZOOZoo.Domain.Entities
             PricingStrategy pricingStrategyCode) 
         {
             if (id <= 0)
-                throw new ArgumentOutOfRangeException("Идентификатор должен быть положительным!");
+                throw new ArgumentOutOfRangeException(nameof(id), "Идентификатор должен быть положительным!");
             if (basePrice < 0)
-                throw new ArgumentOutOfRangeException("Цена билета должна быть неотрицательной!");
+                throw new ArgumentOutOfRangeException(nameof(basePrice), "Цена билета должна быть неотрицательной!");
             ValidationEnum<AccessLevel>.ValidateEnum(accessLevel, nameof(accessLevel));
             ValidationEnum<PricingStrategy>.ValidateEnum(pricingStrategyCode, nameof(pricingStrategyCode));
             var verifiedInputData = new List<string>
@@ -50,7 +50,7 @@ namespace ZOOZoo.Domain.Entities
         public void ChangeBasePrice(decimal newPrice)
         {
             if (newPrice < 0)
-                throw new ArgumentException("Цена билета должна быть неотрицательной!");
+                throw new ArgumentOutOfRangeException(nameof(newPrice), "Цена билета должна быть неотрицательной!");
             BasePrice = newPrice;
         }
     }
