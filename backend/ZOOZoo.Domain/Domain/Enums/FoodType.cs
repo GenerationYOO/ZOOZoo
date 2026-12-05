@@ -6,8 +6,8 @@ namespace ZOOZoo.Domain.Enums
 {
     public enum FoodType
     {
-        Herbivore,
-        Carnivore,
-        Omnivore
+        Herbivore = 0,
+        Carnivore = 1,
+        Omnivore = 2
     }
 }

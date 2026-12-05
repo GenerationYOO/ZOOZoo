@@ -2,9 +2,9 @@
 {
     public enum AccessLevel
     {
-        Basic,
-        Standard,
-        Premium,
-        Staff
+        Basic = 0,
+        Standard = 1,
+        Premium = 2,
+        Staff = 3
     }
 }

@@ -6,7 +6,7 @@ namespace ZOOZoo.Domain.Enums
 {
     public enum HealthStatus
     {
-        Healthy,
-        Sick
+        Healthy = 0,
+        Sick = 1
     }
 }
