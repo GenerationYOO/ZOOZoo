@@ -2,7 +2,7 @@ namespace ZOOZoo.Domain.Enums
 {
     public enum EmployeeOperation
     {
-        Feed,
-        Treat
+        Feed = 0,
+        Treat = 1
     }
 }
