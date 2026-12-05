@@ -24,10 +24,20 @@ namespace ZOOZoo.Domain.Entities
             PricingStrategyCode = pricingStrategyCode;
         }
 
-        public TicketType Create(int id, string code, string name,
+        public static TicketType Create(int id, string code, string name,
             decimal basePrice, AccessLevel accessLevel,
             PricingStrategy pricingStrategyCode) 
         {
+            if (basePrice < 0)
+                throw new ArgumentException("Цена билета должна быть неотрицательной!");
+
+            var verifiedInputData = new List<string>
+            {
+                name, code
+            };
+            foreach (var checkedElement in verifiedInputData)
+                ArgumentException.ThrowIfNullOrWhiteSpace(checkedElement);
+
             return new TicketType(id, code, name, basePrice, accessLevel, pricingStrategyCode);        
         }
 
