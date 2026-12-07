@@ -16,11 +16,11 @@ namespace ZOOZoo.Domain.Domain.Policies
         {
             if (basePrice < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(basePrice), "Base price cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(basePrice), "Базовая цена не может быть отрицательной.");
             }
             if(visitorAge < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(visitorAge), "Visitor age cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(visitorAge), "Возраст посетителя не может быть отрицательным.");
             }
         }
     }
