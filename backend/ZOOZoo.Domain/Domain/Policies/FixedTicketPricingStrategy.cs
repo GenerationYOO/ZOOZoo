@@ -4,7 +4,24 @@ using System.Text;
 
 namespace ZOOZoo.Domain.Domain.Policies
 {
-    internal class FixedTicketPricingStrategy
+    public sealed class FixedTicketPricingStrategy : ITicketPricingStrategy
     {
+        public decimal CalculatePrice(decimal basePrice, int visitorAge)
+        {
+            ValidateInput(basePrice, visitorAge);
+            return basePrice;
+        }
+
+        private static void ValidateInput(decimal basePrice, int visitorAge)
+        {
+            if (basePrice < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(basePrice), "Base price cannot be negative.");
+            }
+            if(visitorAge < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(visitorAge), "Visitor age cannot be negative.");
+            }
+        }
     }
 }
