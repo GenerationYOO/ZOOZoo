@@ -4,7 +4,5 @@ using System.Text;
 
 namespace ZOOZoo.Application.Services
 {
-    internal class Class1
-    {
-    }
+    public sealed record MoveAnimalResponse(int AnimalId, int ZoneId);
 }
