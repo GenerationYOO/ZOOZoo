@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using ZOOZoo.Application.Services;
 
 namespace ZOOZoo.Application
 {
@@ -9,8 +10,8 @@ namespace ZOOZoo.Application
     {
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
-            // Здесь зарегистрируем существующие сценарии, например:
-            // services.AddScoped<IEmployeeUseCase, EmployeeUseCase>();
+            services.AddScoped<CreateAnimalService>();
+            services.AddScoped<MoveAnimalService>();
             return services;
         }
     }
