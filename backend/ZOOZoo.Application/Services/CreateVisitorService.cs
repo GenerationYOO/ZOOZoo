@@ -14,8 +14,7 @@ namespace ZOOZoo.Application.Services
         }
 
         public async Task<Result<CreateVisitorResponse>> ExecuteAsync(
-            CreateVisitorRequest request,
-            CancellationToken cancellationToken = default)
+            CreateVisitorRequest request)
         {
             var validationError = Validate(request);
             if (validationError is not null)
@@ -35,8 +34,8 @@ namespace ZOOZoo.Application.Services
                     ApplicationError.ValidationError("Visitor.InvalidData", ex.Message));
             }
 
-            await visitorRepository.AddAsync(visitor, cancellationToken);
-            await visitorRepository.SaveChangesAsync(cancellationToken);
+            await visitorRepository.AddAsync(visitor);
+            await visitorRepository.SaveChangesAsync();
 
             return Result<CreateVisitorResponse>.Success(
                 new CreateVisitorResponse(visitor.Id, visitor.Name, visitor.BirthDate));

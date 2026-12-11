@@ -76,7 +76,7 @@ namespace ZOOZoo.Domain.Entities
             var birthDate = visitor.BirthDate;
             if (birthDate > date)
                 return false;
-
+            
             var age = date.Year - birthDate.Year;
             // В невисокосный год AddYears переносит день рождения с 29 на 28 февраля.
             if (birthDate.AddYears(age) > date)

@@ -17,8 +17,7 @@ public sealed class VisitorsController : ControllerBase
 
     [HttpPost]
     public async Task<IActionResult> Create(
-        [FromBody] CreateVisitorBody body,
-        CancellationToken cancellationToken)
+        [FromBody] CreateVisitorBody body)
     {
         var request = new CreateVisitorRequest
         {
@@ -26,7 +25,7 @@ public sealed class VisitorsController : ControllerBase
             BirthDate = body.BirthDate
         };
 
-        var result = await createVisitorService.ExecuteAsync(request, cancellationToken);
+        var result = await createVisitorService.ExecuteAsync(request);
 
         if (result.IsSuccess)
         {

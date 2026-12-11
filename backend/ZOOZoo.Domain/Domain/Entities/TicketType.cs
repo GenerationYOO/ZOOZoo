@@ -29,12 +29,12 @@ namespace ZOOZoo.Domain.Entities
             decimal basePrice, AccessLevel accessLevel,
             PricingStrategy pricingStrategyCode) 
         {
-            if (id <= 0)
-                throw new ArgumentOutOfRangeException(nameof(id), "Идентификатор должен быть положительным!");
+            if (id < 0)
+                throw new ArgumentOutOfRangeException(nameof(id), "ID не может быть отрицательным.");
             if (basePrice < 0)
                 throw new ArgumentOutOfRangeException(nameof(basePrice), "Цена билета должна быть неотрицательной!");
-            ValidationEnum<AccessLevel>.ValidateEnum(accessLevel, nameof(accessLevel));
-            ValidationEnum<PricingStrategy>.ValidateEnum(pricingStrategyCode, nameof(pricingStrategyCode));
+            accessLevel.ValidateEnum(nameof(accessLevel));
+            pricingStrategyCode.ValidateEnum(nameof(pricingStrategyCode));
             var verifiedInputData = new List<string>
             {
                 name, code
