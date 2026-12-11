@@ -18,8 +18,7 @@ public sealed class AnimalsController : ControllerBase
     [HttpPatch("{id:int}/zone")]
     public async Task<IActionResult> MoveAnimal(
         int id,
-        [FromBody] MoveAnimalBody body,
-        CancellationToken cancellationToken)
+        [FromBody] MoveAnimalBody body)
     {
         var request = new MoveAnimalRequest
         {
@@ -27,7 +26,7 @@ public sealed class AnimalsController : ControllerBase
             NewZoneId = body.NewZoneId
         };
 
-        var result = await moveAnimalService.ExecuteAsync(request, cancellationToken);
+        var result = await moveAnimalService.ExecuteAsync(request);
 
         if (result.IsSuccess)
             return Ok(result.Value);

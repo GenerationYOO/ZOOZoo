@@ -35,8 +35,8 @@
                 throw new ArgumentNullException(nameof(visitor), "Пользователь неизвестен!");
             if (ticketType == null)
                 throw new ArgumentNullException(nameof(ticketType), "Тип билета неизвестен!");
-            if (id <= 0)
-                throw new ArgumentOutOfRangeException(nameof(id), "Идентификатор должен быть положительным!");
+            if (id < 0)
+                throw new ArgumentOutOfRangeException(nameof(id), "ID не может быть отрицательным.");
             if (createdAt > DateTime.Now)
             { 
                 throw new ArgumentOutOfRangeException(nameof(createdAt), createdAt,

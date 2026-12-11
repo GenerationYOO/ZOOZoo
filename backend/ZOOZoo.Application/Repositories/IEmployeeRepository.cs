@@ -5,9 +5,9 @@ namespace ZOOZoo.Application.Abstractions.Repositories
 {
     public interface IEmployeeRepository
     {
-        Task<Employee?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
-        Task AddAsync(Employee employee, CancellationToken cancellationToken = default);
-        Task UpdateAsync(Employee employee, CancellationToken cancellationToken = default);
-        Task SaveChangesAsync(CancellationToken cancellationToken = default);
+        Task<Employee?> GetByIdAsync(int id);
+        Task AddAsync(Employee employee);
+        Task UpdateAsync(Employee employee);
+        Task SaveChangesAsync();
     }
 }

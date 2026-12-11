@@ -5,7 +5,7 @@ namespace ZOOZoo.Application.Abstractions.Repositories
 {
     public interface IZoneRepository
     {
-        Task<Zone?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
-        Task<bool> ExistsAsync(int id, CancellationToken cancellationToken = default);
+        Task<Zone?> GetByIdAsync(int id);
+        Task<bool> ExistsAsync(int id);
     }
 }

@@ -16,9 +16,7 @@ namespace ZOOZoo.Application.Services
             this.zoneRepository = zoneRepository;
         }
 
-        public async Task<Result<MoveAnimalResponse>> ExecuteAsync(
-            MoveAnimalRequest request,
-            CancellationToken cancellationToken = default)
+        public async Task<Result<MoveAnimalResponse>> ExecuteAsync(MoveAnimalRequest request)
         {
             if (request is null)
                 return Result<MoveAnimalResponse>.Failure(
@@ -32,12 +30,12 @@ namespace ZOOZoo.Application.Services
                 return Result<MoveAnimalResponse>.Failure(
                     ApplicationError.ValidationError("Zone.InvalidId", "Некорректный ID зоны."));
 
-            var animal = await animalRepository.GetByIdAsync(request.AnimalId, cancellationToken);
+            var animal = await animalRepository.GetByIdAsync(request.AnimalId);
             if (animal is null)
                 return Result<MoveAnimalResponse>.Failure(
                     ApplicationError.NotFound("Animal.NotFound", $"Животное с ID {request.AnimalId} не найдено."));
 
-            var newZone = await zoneRepository.GetByIdAsync(request.NewZoneId, cancellationToken);
+            var newZone = await zoneRepository.GetByIdAsync(request.NewZoneId);
             if (newZone is null)
                 return Result<MoveAnimalResponse>.Failure(
                     ApplicationError.NotFound("Zone.NotFound", $"Зона с ID {request.NewZoneId} не найдена."));
@@ -56,8 +54,8 @@ namespace ZOOZoo.Application.Services
                     ApplicationError.Conflict("Animal.SameZone", ex.Message));
             }
 
-            await animalRepository.UpdateAsync(animal, cancellationToken);
-            await animalRepository.SaveChangesAsync(cancellationToken);
+            await animalRepository.UpdateAsync(animal);
+            await animalRepository.SaveChangesAsync();
 
             return Result<MoveAnimalResponse>.Success(
                 new MoveAnimalResponse(animal.Id, animal.ZoneId));

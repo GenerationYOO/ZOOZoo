@@ -20,19 +20,17 @@ public sealed class CreateAnimalService
         this.zoneRepository = zoneRepository;
     }
 
-    public async Task<Result<int>> ExecuteAsync(
-        CreateAnimalRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<int>> ExecuteAsync(CreateAnimalRequest request)
     {
         var validationError = Validate(request);
         if (validationError is not null)
             return Result<int>.Failure(validationError);
 
-        if (!await speciesRepository.ExistsAsync(request.SpeciesId, cancellationToken))
+        if (!await speciesRepository.ExistsAsync(request.SpeciesId))
             return Result<int>.Failure(
                 ApplicationError.NotFound("Species.NotFound", $"Вид с ID {request.SpeciesId} не найден."));
 
-        if (!await zoneRepository.ExistsAsync(request.ZoneId, cancellationToken))
+        if (!await zoneRepository.ExistsAsync(request.ZoneId))
             return Result<int>.Failure(
                 ApplicationError.NotFound("Zone.NotFound", $"Зона с ID {request.ZoneId} не найдена."));
 
@@ -48,8 +46,8 @@ public sealed class CreateAnimalService
             dietType: request.DietType,
             feedingWindow: feedingWindow);
 
-        await animalRepository.AddAsync(animal, cancellationToken);
-        await animalRepository.SaveChangesAsync(cancellationToken);
+        await animalRepository.AddAsync(animal);
+        await animalRepository.SaveChangesAsync();
 
         return Result<int>.Success(animal.Id);
     }

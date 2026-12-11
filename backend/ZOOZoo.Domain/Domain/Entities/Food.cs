@@ -49,8 +49,8 @@ namespace ZOOZoo.Domain.Domain.Entities
             bool isAvailable = true,
             string? description = null)
         {
-            if (id <= 0)
-                throw new ArgumentOutOfRangeException(nameof(id), "Идентификатор должен быть положительным!");
+            if (id < 0)
+                throw new ArgumentOutOfRangeException(nameof(id), "Идентификатор не может быть отрицательным!");
 
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
@@ -60,9 +60,8 @@ namespace ZOOZoo.Domain.Domain.Entities
                     "Название витамина не может быть пустым!",
                     nameof(vitamins));
             }
-
-            ValidationEnum<FoodCategory>.ValidateEnum(foodCategory, nameof(foodCategory));
-            ValidationEnum<FoodUnit>.ValidateEnum(foodUnit, nameof(foodUnit));
+            foodCategory.ValidateEnum(nameof(foodCategory));
+            foodUnit.ValidateEnum(nameof(foodUnit));
 
             return new Food(id, name.Trim(), description, foodCategory, foodUnit, vitamins, isAvailable);
         }
