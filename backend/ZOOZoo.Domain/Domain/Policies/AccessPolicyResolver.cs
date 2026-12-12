@@ -12,7 +12,7 @@ namespace ZOOZoo.Domain.Domain.Policies
         private static readonly IAccessPolicy restrictedPolicy = new RestrictedAccessPolicy();
         private static readonly IAccessPolicy staffOnlyPolicy = new StaffOnlyAccessPolicy();
 
-        public static bool isAllowed(AccessPolicyContext context)
+        public static bool IsAllowed(AccessPolicyContext context)
         {
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(context.Zone);
