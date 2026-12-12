@@ -13,6 +13,7 @@ namespace ZOOZoo.Application
             services.AddScoped<CreateAnimalService>();
             services.AddScoped<MoveAnimalService>();
             services.AddScoped<CreateVisitorService>();
+            services.AddScoped<CheckAccessService>();
 
             return services;
         }
