@@ -35,8 +35,8 @@ public class CreateVisitorServiceTests
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(result.Value!.Name, Is.EqualTo("Иван Иванов"));
         Assert.That(result.Value.BirthDate, Is.EqualTo(new DateOnly(1990, 5, 15)));
-        visitors.Verify(r => r.AddAsync(It.IsAny<Visitor>(), It.IsAny<CancellationToken>()), Times.Once);
-        visitors.Verify(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        visitors.Verify(r => r.AddAsync(It.IsAny<Visitor>()), Times.Once);
+        visitors.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
 
     [Test]
@@ -49,8 +49,8 @@ public class CreateVisitorServiceTests
         Assert.That(result.IsFailure, Is.True);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.ValidationError));
         Assert.That(result.Error.Code, Is.EqualTo("Visitor.EmptyName"));
-        visitors.Verify(r => r.AddAsync(It.IsAny<Visitor>(), It.IsAny<CancellationToken>()), Times.Never);
-        visitors.Verify(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        visitors.Verify(r => r.AddAsync(It.IsAny<Visitor>()), Times.Never);
+        visitors.Verify(r => r.SaveChangesAsync(), Times.Never);
     }
 
     [Test]
@@ -66,8 +66,8 @@ public class CreateVisitorServiceTests
         Assert.That(result.IsFailure, Is.True);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.ValidationError));
         Assert.That(result.Error.Code, Is.EqualTo("Visitor.InvalidBirthDate"));
-        visitors.Verify(r => r.AddAsync(It.IsAny<Visitor>(), It.IsAny<CancellationToken>()), Times.Never);
-        visitors.Verify(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        visitors.Verify(r => r.AddAsync(It.IsAny<Visitor>()), Times.Never);
+        visitors.Verify(r => r.SaveChangesAsync(), Times.Never);
     }
 
     [Test]
