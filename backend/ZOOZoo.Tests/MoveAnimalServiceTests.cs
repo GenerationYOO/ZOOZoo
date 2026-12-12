@@ -45,7 +45,7 @@ public class MoveAnimalServiceTests
     [Test]
     public async Task Execute_AnimalNotFound_ReturnsNotFound()
     {
-        animals.Setup(r => r.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        animals.Setup(r => r.GetByIdAsync(It.IsAny<int>()))
                .ReturnsAsync((Animal?)null);
 
         var result = await sut.ExecuteAsync(new MoveAnimalRequest { AnimalId = 1, NewZoneId = 2 });
@@ -53,15 +53,15 @@ public class MoveAnimalServiceTests
         Assert.That(result.IsFailure, Is.True);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.NotFound));
         Assert.That(result.Error.Code, Is.EqualTo("Animal.NotFound"));
-        animals.Verify(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        animals.Verify(r => r.SaveChangesAsync(), Times.Never);
     }
 
     [Test]
     public async Task Execute_ZoneNotFound_ReturnsNotFound()
     {
         var animal = NewAnimal(id: 1, zoneId: 1);
-        animals.Setup(r => r.GetByIdAsync(animal.Id, It.IsAny<CancellationToken>())).ReturnsAsync(animal);
-        zones.Setup(r => r.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        animals.Setup(r => r.GetByIdAsync(animal.Id)).ReturnsAsync(animal);
+        zones.Setup(r => r.GetByIdAsync(It.IsAny<int>()))
              .ReturnsAsync((Zone?)null);
 
         var result = await sut.ExecuteAsync(new MoveAnimalRequest { AnimalId = animal.Id, NewZoneId = 2 });
@@ -69,15 +69,15 @@ public class MoveAnimalServiceTests
         Assert.That(result.IsFailure, Is.True);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.NotFound));
         Assert.That(result.Error.Code, Is.EqualTo("Zone.NotFound"));
-        animals.Verify(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        animals.Verify(r => r.SaveChangesAsync(), Times.Never);
     }
 
     [Test]
     public async Task Execute_SameZone_ReturnsConflict_AndDoesNotChangeAnimal()
     {
         var animal = NewAnimal(id: 1, zoneId: 5);
-        animals.Setup(r => r.GetByIdAsync(animal.Id, It.IsAny<CancellationToken>())).ReturnsAsync(animal);
-        zones.Setup(r => r.GetByIdAsync(5, It.IsAny<CancellationToken>())).ReturnsAsync(NewZone(5));
+        animals.Setup(r => r.GetByIdAsync(animal.Id)).ReturnsAsync(animal);
+        zones.Setup(r => r.GetByIdAsync(5)).ReturnsAsync(NewZone(5));
 
         var result = await sut.ExecuteAsync(new MoveAnimalRequest { AnimalId = animal.Id, NewZoneId = 5 });
 
@@ -85,23 +85,23 @@ public class MoveAnimalServiceTests
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.Conflict));
         Assert.That(result.Error.Code, Is.EqualTo("Animal.SameZone"));
         Assert.That(animal.ZoneId, Is.EqualTo(5));
-        animals.Verify(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        animals.Verify(r => r.SaveChangesAsync(), Times.Never);
     }
 
     [Test]
     public async Task Execute_ValidMove_ChangesZoneAndSaves()
     {
         var animal = NewAnimal(id: 1, zoneId: 1);
-        animals.Setup(r => r.GetByIdAsync(animal.Id, It.IsAny<CancellationToken>())).ReturnsAsync(animal);
-        zones.Setup(r => r.GetByIdAsync(2, It.IsAny<CancellationToken>())).ReturnsAsync(NewZone(2));
+        animals.Setup(r => r.GetByIdAsync(animal.Id)).ReturnsAsync(animal);
+        zones.Setup(r => r.GetByIdAsync(2)).ReturnsAsync(NewZone(2));
 
         var result = await sut.ExecuteAsync(new MoveAnimalRequest { AnimalId = animal.Id, NewZoneId = 2 });
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(animal.ZoneId, Is.EqualTo(2));
         Assert.That(result.Value!.ZoneId, Is.EqualTo(2));
-        animals.Verify(r => r.UpdateAsync(animal, It.IsAny<CancellationToken>()), Times.Once);
-        animals.Verify(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        animals.Verify(r => r.UpdateAsync(animal), Times.Once);
+        animals.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
 
     [Test]
@@ -111,6 +111,6 @@ public class MoveAnimalServiceTests
 
         Assert.That(result.IsFailure, Is.True);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.ValidationError));
-        animals.Verify(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        animals.Verify(r => r.SaveChangesAsync(), Times.Never);
     }
 }

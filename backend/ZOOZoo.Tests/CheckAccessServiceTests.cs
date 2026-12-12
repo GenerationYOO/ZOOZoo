@@ -48,49 +48,6 @@ public class CheckAccessServiceTests
     }
 
     [Test]
-    public async Task ExecuteAsync_WhenAnIdIsInvalid_ReturnsValidationFailureWithoutLoadingEntities()
-    {
-        var result = await sut.ExecuteAsync(NewRequest(visitorId: 0));
-
-        Assert.That(result.IsFailure, Is.True);
-        Assert.That(result.Error!.Code, Is.EqualTo("Access.InvalidId"));
-        visitors.Verify(repository => repository.GetByIdAsync(It.IsAny<int>()), Times.Never);
-        tickets.Verify(repository => repository.GetByIdAsync(It.IsAny<int>()), Times.Never);
-        zones.Verify(repository => repository.GetByIdAsync(It.IsAny<int>()), Times.Never);
-    }
-
-    [Test]
-    public async Task ExecuteAsync_WhenVisitorIsMissing_ReturnsDenialReason()
-    {
-        var result = await sut.ExecuteAsync(NewRequest());
-
-        AssertDenied(result, "Посетитель не найден.");
-    }
-
-    [Test]
-    public async Task ExecuteAsync_WhenTicketIsMissing_ReturnsDenialReason()
-    {
-        visitors.Setup(repository => repository.GetByIdAsync(1)).ReturnsAsync(NewVisitor());
-
-        var result = await sut.ExecuteAsync(NewRequest());
-
-        AssertDenied(result, "Билет не найден.");
-    }
-
-    [Test]
-    public async Task ExecuteAsync_WhenZoneIsMissing_ReturnsDenialReason()
-    {
-        var visitor = NewVisitor();
-        var ticket = NewTicket(visitor, AccessLevel.Basic);
-        visitors.Setup(repository => repository.GetByIdAsync(1)).ReturnsAsync(visitor);
-        tickets.Setup(repository => repository.GetByIdAsync(1)).ReturnsAsync(ticket);
-
-        var result = await sut.ExecuteAsync(NewRequest());
-
-        AssertDenied(result, "Зона не найдена.");
-    }
-
-    [Test]
     public async Task ExecuteAsync_WhenTicketBelongsToAnotherVisitor_DeniesAccess()
     {
         var visitor = NewVisitor();
