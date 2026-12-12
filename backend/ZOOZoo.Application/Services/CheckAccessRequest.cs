@@ -2,9 +2,9 @@
 {
     public sealed record CheckAccessRequest
     {
-        public int VisitorId { get; set; }
-        public int TicketId { get; set; }
-        public int ZoneId { get; set; }
-        public DateTime CurrentTime { get; set; }
+        public required int VisitorId { get; set; }
+        public required int TicketId { get; set; }
+        public required int ZoneId { get; set; }
+        public required DateTime CurrentTime { get; set; }
     }
 }
