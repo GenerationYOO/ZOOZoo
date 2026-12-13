@@ -49,8 +49,7 @@ namespace ZOOZoo.Application.Services
             {
                 VisitorId = request.VisitorId,
                 TicketId = request.TicketId,
-                ZoneId = animal.ZoneId,
-                CurrentTime = request.CurrentTime
+                ZoneId = animal.ZoneId
             });
 
             if (accessResult.IsFailure)

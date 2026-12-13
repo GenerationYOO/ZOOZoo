@@ -1,4 +1,5 @@
-﻿using ZOOZoo.Application.Abstractions.Repositories;
+﻿using ZOOZoo.Application.Abstractions;
+using ZOOZoo.Application.Abstractions.Repositories;
 using ZOOZoo.Application.Common.Results;
 using ZOOZoo.Domain.Domain.Policies;
 using ZOOZoo.Domain.Domain.SharedCode;
@@ -12,15 +13,18 @@ namespace ZOOZoo.Application.Services
         private readonly IVisitorRepository visitorRepository;
         private readonly ITicketRepository ticketRepository;
         private readonly IZoneRepository zoneRepository;
+        private readonly IClock clock;
 
         public CheckAccessService(
             IVisitorRepository visitorRepository,
             ITicketRepository ticketRepository,
-            IZoneRepository zoneRepository)
+            IZoneRepository zoneRepository,
+            IClock clock)
         {
             this.visitorRepository = visitorRepository;
             this.ticketRepository = ticketRepository;
             this.zoneRepository = zoneRepository;
+            this.clock = clock;
         }
 
         public async Task<Result<CheckAccessResponse>> ExecuteAsync(CheckAccessRequest request)
@@ -49,14 +53,16 @@ namespace ZOOZoo.Application.Services
             if (!ticket.BelongsTo(visitor.Id))
                 return Denied("Билет не принадлежит посетителю.");
 
-            if (!ticket.IsValidAt(request.CurrentTime))
+            var currentTime = clock.Now;
+
+            if (!ticket.IsValidAt(currentTime))
                 return Denied("Срок действия билета истёк или ещё не начался.");
 
             if (!zone.IsAvailable)
                 return Denied("Зона недоступна.");
 
-            var visitDate = DateOnly.FromDateTime(request.CurrentTime);
-            var visitTime = TimeOnly.FromDateTime(request.CurrentTime);
+            var visitDate = DateOnly.FromDateTime(currentTime);
+            var visitTime = TimeOnly.FromDateTime(currentTime);
 
             if (!zone.OpeningHours.Contains(visitTime))
                 return Denied("Зона закрыта в указанное время.");

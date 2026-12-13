@@ -1,5 +1,6 @@
 ﻿using Moq;
 using NUnit.Framework;
+using ZOOZoo.Application.Abstractions;
 using ZOOZoo.Application.Abstractions.Repositories;
 using ZOOZoo.Application.Common.Results;
 using ZOOZoo.Application.Services;
@@ -11,6 +12,8 @@ namespace ZOOZoo.Tests;
 
 public class CreateTicketServiceTests
 {
+    private static readonly DateTime currentTime = new(2026, 6, 15, 12, 0, 0);
+    private Mock<IClock> clock = null!;
     private Mock<IVisitorRepository> visitors = null!;
     private Mock<ITicketTypeRepository> ticketTypes = null!;
     private Mock<ITicketRepository> tickets = null!;
@@ -19,13 +22,16 @@ public class CreateTicketServiceTests
     [SetUp]
     public void SetUp()
     {
+        clock = new Mock<IClock>();
+        clock.SetupGet(value => value.Now).Returns(currentTime);
         visitors = new Mock<IVisitorRepository>();
         ticketTypes = new Mock<ITicketTypeRepository>();
         tickets = new Mock<ITicketRepository>();
-        sut = new CreateTicketService(visitors.Object, ticketTypes.Object, tickets.Object);
+        sut = new CreateTicketService(visitors.Object, ticketTypes.Object, tickets.Object, clock.Object);
     }
 
-    private static Visitor NewVisitor(int id = 1) => new(id, "Иван", new DateOnly(1990, 5, 15));
+    private static Visitor NewVisitor(int id = 1) =>
+        new(id, "Иван", new DateOnly(1990, 5, 15), DateOnly.FromDateTime(currentTime));
 
     private static TicketType NewTicketType(int id, decimal basePrice, PricingStrategy strategy) =>
         TicketType.Create(id, "STD", "Стандарт", basePrice, AccessLevel.Standard, strategy);
@@ -34,8 +40,8 @@ public class CreateTicketServiceTests
     {
         VisitorId = 1,
         TicketTypeId = 1,
-        ValidFrom = DateTime.Today.AddDays(1),
-        ValidTo = DateTime.Today.AddDays(31)
+        ValidFrom = currentTime.Date.AddDays(1),
+        ValidTo = currentTime.Date.AddDays(31)
     };
 
     [Test]
@@ -73,8 +79,8 @@ public class CreateTicketServiceTests
 
         var request = ValidRequest() with
         {
-            ValidFrom = DateTime.Today.AddDays(31),
-            ValidTo = DateTime.Today.AddDays(1)
+            ValidFrom = currentTime.Date.AddDays(31),
+            ValidTo = currentTime.Date.AddDays(1)
         };
 
         var result = await sut.ExecuteAsync(request);

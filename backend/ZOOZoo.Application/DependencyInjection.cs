@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using ZOOZoo.Application.Abstractions;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,6 +12,9 @@ namespace ZOOZoo.Application
     {
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
+            services.AddSingleton(TimeProvider.System);
+            services.AddSingleton<IClock, SystemClock>();
+
             services.AddScoped<CreateAnimalService>();
             services.AddScoped<MoveAnimalService>();
             services.AddScoped<CreateVisitorService>();

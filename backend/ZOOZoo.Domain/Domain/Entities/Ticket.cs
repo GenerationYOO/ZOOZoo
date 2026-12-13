@@ -29,7 +29,7 @@
         public static Ticket Create( int id,
             Visitor visitor, TicketType ticketType,
             DateTime validFrom, DateTime validTo,
-            decimal price, DateTime createdAt)
+            decimal price, DateTime createdAt, DateTime currentTime)
         {
             if (visitor == null)
                 throw new ArgumentNullException(nameof(visitor), "Пользователь неизвестен!");
@@ -37,8 +37,8 @@
                 throw new ArgumentNullException(nameof(ticketType), "Тип билета неизвестен!");
             if (id < 0)
                 throw new ArgumentOutOfRangeException(nameof(id), "ID не может быть отрицательным.");
-            if (createdAt > DateTime.Now)
-            { 
+            if (createdAt > currentTime)
+            {
                 throw new ArgumentOutOfRangeException(nameof(createdAt), createdAt,
                 "Дата создания не может быть в будущем!");
             }

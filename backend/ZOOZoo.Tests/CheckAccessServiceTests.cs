@@ -1,4 +1,5 @@
 using Moq;
+using ZOOZoo.Application.Abstractions;
 using ZOOZoo.Application.Abstractions.Repositories;
 using ZOOZoo.Application.Common.Results;
 using ZOOZoo.Application.Services;
@@ -15,11 +16,13 @@ public class CheckAccessServiceTests
     private readonly Mock<IVisitorRepository> visitors = new();
     private readonly Mock<ITicketRepository> tickets = new();
     private readonly Mock<IZoneRepository> zones = new();
+    private readonly Mock<IClock> clock = new();
     private readonly CheckAccessService sut;
 
     public CheckAccessServiceTests()
     {
-        sut = new CheckAccessService(visitors.Object, tickets.Object, zones.Object);
+        clock.SetupGet(value => value.Now).Returns(currentTime);
+        sut = new CheckAccessService(visitors.Object, tickets.Object, zones.Object, clock.Object);
     }
 
     [Test]
@@ -64,13 +67,15 @@ public class CheckAccessServiceTests
     public async Task ExecuteAsync_WhenTicketIsNotValidAtTheRequestedTime_DeniesAccess(
         int year, int month, int day, string expectedReason)
     {
+        var requestedTime = new DateTime(year, month, day, 10, 0, 0);
+        clock.SetupGet(value => value.Now).Returns(requestedTime);
         var visitor = NewVisitor();
-        var ticket = NewTicket(visitor, AccessLevel.Basic, validFrom: currentTime.AddDays(1), validTo: currentTime.AddDays(2));
-        if (day == 16)
-            ticket = NewTicket(visitor, AccessLevel.Basic, validFrom: currentTime.AddDays(-1), validTo: currentTime);
+        var ticket = day == 16
+            ? NewTicket(visitor, AccessLevel.Basic, validFrom: currentTime.AddDays(-1), validTo: currentTime)
+            : NewTicket(visitor, AccessLevel.Basic, validFrom: currentTime.AddDays(1), validTo: currentTime.AddDays(2));
         Setup(visitor, ticket, NewZone());
 
-        var result = await sut.ExecuteAsync(NewRequest(currentTime: new DateTime(year, month, day, 10, 0, 0)));
+        var result = await sut.ExecuteAsync(NewRequest());
 
         AssertDenied(result, expectedReason);
     }
@@ -90,9 +95,10 @@ public class CheckAccessServiceTests
     public async Task ExecuteAsync_WhenZoneIsClosed_DeniesAccess()
     {
         var visitor = NewVisitor();
+        clock.SetupGet(value => value.Now).Returns(currentTime.Date.AddHours(20));
         Setup(visitor, NewTicket(visitor, AccessLevel.Basic), NewZone());
 
-        var result = await sut.ExecuteAsync(NewRequest(currentTime: currentTime.Date.AddHours(20)));
+        var result = await sut.ExecuteAsync(NewRequest());
 
         AssertDenied(result, "Зона закрыта в указанное время.");
     }
@@ -150,17 +156,15 @@ public class CheckAccessServiceTests
     private static CheckAccessRequest NewRequest(
         int visitorId = 1,
         int ticketId = 1,
-        int zoneId = 1,
-        DateTime? currentTime = null) => new()
+        int zoneId = 1) => new()
     {
         VisitorId = visitorId,
         TicketId = ticketId,
-        ZoneId = zoneId,
-        CurrentTime = currentTime ?? CheckAccessServiceTests.currentTime
+        ZoneId = zoneId
     };
 
     private static Visitor NewVisitor(int id = 1, DateOnly? birthDate = null) =>
-        new(id, "Тестовый посетитель", birthDate ?? new DateOnly(1990, 1, 1));
+        new(id, "Тестовый посетитель", birthDate ?? new DateOnly(1990, 1, 1), DateOnly.FromDateTime(currentTime));
 
     private static Ticket NewTicket(
         Visitor visitor,
@@ -183,7 +187,8 @@ public class CheckAccessServiceTests
             validFrom: validFrom ?? currentTime.AddDays(-1),
             validTo: validTo ?? currentTime.AddDays(1),
             price: 100,
-            createdAt: currentTime.AddDays(-2));
+            createdAt: currentTime.AddDays(-2),
+            currentTime: currentTime);
     }
 
     private static Zone NewZone(
