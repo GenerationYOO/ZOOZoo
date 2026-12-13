@@ -5,7 +5,7 @@ using ZOOZoo.Application.Services;
 namespace ZOOZoo.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/v1/access")]
     public class AccessController : ControllerBase
     {
         private readonly CheckAccessService checkAccessService;
