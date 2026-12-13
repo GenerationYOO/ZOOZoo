@@ -19,6 +19,11 @@ namespace ZOOZoo.Domain.Domain.Entities
 
         public bool IsAvailable { get; private set; }
 
+        private Food()
+        {
+            Name = null!;
+        }
+
         private Food(
             int id,
             string name,

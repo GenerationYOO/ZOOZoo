@@ -12,11 +12,16 @@ namespace ZOOZoo.Infrastructure.Configurations
 
             builder.HasKey(t => t.Id);
 
-            builder.Property(t => t.ValidFrom)
-                .IsRequired();
+            builder.ComplexProperty(t => t.ValidityPeriod, period =>
+            {
+                period.Property(p => p.ValidFrom)
+                    .HasColumnName("ValidFrom")
+                    .IsRequired();
 
-            builder.Property(t => t.ValidTo)
-                .IsRequired();
+                period.Property(p => p.ValidTo)
+                    .HasColumnName("ValidTo")
+                    .IsRequired();
+            });
 
             builder.Property(t => t.Price)
                 .IsRequired()
