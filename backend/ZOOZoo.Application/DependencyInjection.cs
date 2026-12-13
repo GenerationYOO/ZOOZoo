@@ -1,5 +1,9 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using ZOOZoo.Application.Abstractions;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using ZOOZoo.Application.Queries.Services;
 using ZOOZoo.Application.Services;
 
 namespace ZOOZoo.Application
@@ -19,6 +23,16 @@ namespace ZOOZoo.Application
             services.AddScoped<CheckAccessService>();
             services.AddScoped<CheckInteractionService>();
             services.AddScoped<CreateEmployeeService>();
+            services.AddScoped<CheckEmployeeOperationService>();
+            services.AddScoped<ChangeEmployeeRoleService>();
+            services.AddScoped<FeedAnimalService>();
+
+            services.AddScoped<GetAnimalsQueryService>();
+            services.AddScoped<GetZonesQueryService>();
+            services.AddScoped<GetEmployeesQueryService>();
+            services.AddScoped<GetVisitorsQueryService>();
+            services.AddScoped<GetTicketTypesQueryService>();
+            services.AddScoped<GetFoodsQueryService>();
 
             return services;
         }
