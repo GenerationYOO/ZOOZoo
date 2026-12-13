@@ -20,6 +20,7 @@ namespace ZOOZoo.Application
             services.AddScoped<CreateEmployeeService>();
             services.AddScoped<CheckEmployeeOperationService>();
             services.AddScoped<ChangeEmployeeRoleService>();
+            services.AddScoped<FeedAnimalService>();
 
             return services;
         }
