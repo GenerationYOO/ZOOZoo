@@ -18,6 +18,7 @@ namespace ZOOZoo.Application
             services.AddScoped<CheckAccessService>();
             services.AddScoped<CheckInteractionService>();
             services.AddScoped<CreateEmployeeService>();
+            services.AddScoped<CheckEmployeeOperationService>();
 
             return services;
         }
