@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using ZOOZoo.Domain.Domain.Entities;
 using ZOOZoo.Domain.Entities;
 
 namespace ZOOZoo.Infrastructure
@@ -12,6 +13,7 @@ namespace ZOOZoo.Infrastructure
         public DbSet<Ticket> Tickets { get; set; }
         public DbSet<TicketType> TicketTypes { get; set; }
         public DbSet<Employee> Employees { get; set; }
+        public DbSet<Food> Foods { get; set; }
 
         public ZooDbContext(DbContextOptions<ZooDbContext> options) : base(options)
         {

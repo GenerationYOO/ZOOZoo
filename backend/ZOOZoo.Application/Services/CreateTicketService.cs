@@ -95,8 +95,7 @@ namespace ZOOZoo.Application.Services
                 Id: ticket.Id,
                 VisitorId: ticket.VisitorId,
                 TicketTypeId: ticket.TicketTypeId,
-                ValidFrom: ticket.ValidFrom,
-                ValidTo: ticket.ValidTo,
+                ValidityPeriod: ticket.ValidityPeriod,
                 Price: ticket.Price,
                 CreatedAt: ticket.CreatedAt));
         }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using ZOOZoo.Domain.Domain.ValueObjects;
 
 namespace ZOOZoo.Application.Services
 {
@@ -8,8 +9,7 @@ namespace ZOOZoo.Application.Services
         int Id,
         int VisitorId,
         int TicketTypeId,
-        DateTime ValidFrom,
-        DateTime ValidTo,
+        ValidityPeriod ValidityPeriod,
         decimal Price,
         DateTime CreatedAt);
 }

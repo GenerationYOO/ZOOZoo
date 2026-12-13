@@ -13,6 +13,11 @@
             Name = name;
         }
 
+        private Species() 
+        { 
+            Name = null!;
+        }
+
         public int Id { get; private set; }
         public string Name { get; private set; }
 

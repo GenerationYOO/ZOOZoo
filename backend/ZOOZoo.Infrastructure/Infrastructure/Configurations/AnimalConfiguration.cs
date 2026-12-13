@@ -44,6 +44,9 @@ namespace ZOOZoo.Infrastructure.Configurations
                     .HasColumnName("FeedingTo")
                     .IsRequired();
             });
+
+            builder.Property(a => a.LastFedAt)
+                .IsConcurrencyToken();
         }
     }
 }

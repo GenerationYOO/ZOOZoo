@@ -29,6 +29,9 @@ namespace ZOOZoo.Infrastructure.Configurations
 
             builder.Property(t => t.PricingStrategyCode)
                 .IsRequired();
+
+            builder.HasIndex(t => t.Code)
+                .IsUnique();
         }
     }
 }
