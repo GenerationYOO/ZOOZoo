@@ -42,12 +42,21 @@ namespace ZOOZoo.Domain.Entities
             DateTime validFrom,
             DateTime validTo,
             decimal price,
-            DateTime createdAt)
+            DateTime createdAt,
+            DateTime currentTime)
         {
             ArgumentNullException.ThrowIfNull(visitor);
             ArgumentNullException.ThrowIfNull(ticketType);
             ArgumentOutOfRangeException.ThrowIfNegative(id);
             ArgumentOutOfRangeException.ThrowIfNegative(price);
+
+            if (createdAt > currentTime)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(createdAt),
+                    createdAt,
+                    "Дата создания не может быть в будущем!");
+            }
 
             var validityPeriod = new ValidityPeriod(validFrom, validTo);
 

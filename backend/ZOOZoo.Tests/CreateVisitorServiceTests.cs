@@ -1,5 +1,6 @@
 ﻿using Moq;
 using NUnit.Framework;
+using ZOOZoo.Application.Abstractions;
 using ZOOZoo.Application.Abstractions.Repositories;
 using ZOOZoo.Application.Common.Results;
 using ZOOZoo.Application.Services;
@@ -9,14 +10,18 @@ namespace ZOOZoo.Tests;
 
 public class CreateVisitorServiceTests
 {
+    private static readonly DateTime currentTime = new(2026, 6, 15, 12, 0, 0);
+    private Mock<IClock> clock = null!;
     private Mock<IVisitorRepository> visitors = null!;
     private CreateVisitorService sut = null!;
 
     [SetUp]
     public void SetUp()
     {
+        clock = new Mock<IClock>();
+        clock.SetupGet(value => value.Now).Returns(currentTime);
         visitors = new Mock<IVisitorRepository>();
-        sut = new CreateVisitorService(visitors.Object);
+        sut = new CreateVisitorService(visitors.Object, clock.Object);
     }
 
     private static CreateVisitorRequest ValidRequest() => new()
@@ -58,7 +63,7 @@ public class CreateVisitorServiceTests
     {
         var request = ValidRequest() with
         {
-            BirthDate = DateOnly.FromDateTime(DateTime.Today).AddDays(1)
+            BirthDate = DateOnly.FromDateTime(currentTime).AddDays(1)
         };
 
         var result = await sut.ExecuteAsync(request);

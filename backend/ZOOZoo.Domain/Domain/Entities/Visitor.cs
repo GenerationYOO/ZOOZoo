@@ -7,14 +7,14 @@
             Name = null!;
         }
 
-        public Visitor(int id, string name, DateOnly birthDate)
+        public Visitor(int id, string name, DateOnly birthDate, DateOnly currentDate)
         {
             if (id < 0)
                 throw new ArgumentOutOfRangeException(nameof(id), id, "ID не может быть отрицательным.");
 
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-            if (birthDate > DateOnly.FromDateTime(DateTime.Today))
+            if (birthDate > currentDate)
                 throw new ArgumentOutOfRangeException(nameof(birthDate), birthDate,
                     "Дата рождения не может быть в будущем.");
 

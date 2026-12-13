@@ -1,4 +1,5 @@
-﻿using ZOOZoo.Application.Abstractions.Repositories;
+﻿using ZOOZoo.Application.Abstractions;
+using ZOOZoo.Application.Abstractions.Repositories;
 using ZOOZoo.Application.Common.Results;
 using ZOOZoo.Domain.Entities;
 
@@ -7,16 +8,19 @@ namespace ZOOZoo.Application.Services
     public sealed class CreateVisitorService
     {
         private readonly IVisitorRepository visitorRepository;
+        private readonly IClock clock;
 
-        public CreateVisitorService(IVisitorRepository visitorRepository)
+        public CreateVisitorService(IVisitorRepository visitorRepository, IClock clock)
         {
             this.visitorRepository = visitorRepository;
+            this.clock = clock;
         }
 
         public async Task<Result<CreateVisitorResponse>> ExecuteAsync(
             CreateVisitorRequest request)
         {
-            var validationError = Validate(request);
+            var today = DateOnly.FromDateTime(clock.Now);
+            var validationError = Validate(request, today);
             if (validationError is not null)
                 return Result<CreateVisitorResponse>.Failure(validationError);
 
@@ -26,7 +30,8 @@ namespace ZOOZoo.Application.Services
                 visitor = new Visitor(
                     id: 0,
                     name: request.Name.Trim(),
-                    birthDate: request.BirthDate);
+                    birthDate: request.BirthDate,
+                    currentDate: today);
             }
             catch (ArgumentException ex)
             {
@@ -41,7 +46,7 @@ namespace ZOOZoo.Application.Services
                 new CreateVisitorResponse(visitor.Id, visitor.Name, visitor.BirthDate));
         }
 
-        private static ApplicationError? Validate(CreateVisitorRequest request)
+        private static ApplicationError? Validate(CreateVisitorRequest request, DateOnly today)
         {
             if (request is null)
                 return ApplicationError.ValidationError("Visitor.NullRequest", "Запрос не может быть пустым.");
@@ -49,7 +54,6 @@ namespace ZOOZoo.Application.Services
             if (string.IsNullOrWhiteSpace(request.Name))
                 return ApplicationError.ValidationError("Visitor.EmptyName", "Имя посетителя не может быть пустым.");
 
-            var today = DateOnly.FromDateTime(DateTime.Today);
             if (request.BirthDate > today)
                 return ApplicationError.ValidationError("Visitor.InvalidBirthDate",
                     "Дата рождения не может быть в будущем.");

@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using ZOOZoo.Application.Abstractions;
 using ZOOZoo.Application.Abstractions.Repositories;
 using ZOOZoo.Application.Common.Results;
 using ZOOZoo.Domain.Entities;
@@ -13,15 +11,18 @@ namespace ZOOZoo.Application.Services
         private readonly IVisitorRepository visitorRepository;
         private readonly ITicketTypeRepository ticketTypeRepository;
         private readonly ITicketRepository ticketRepository;
+        private readonly IClock clock;
 
         public CreateTicketService(
             IVisitorRepository visitorRepository,
             ITicketTypeRepository ticketTypeRepository,
-            ITicketRepository ticketRepository)
+            ITicketRepository ticketRepository,
+            IClock clock)
         {
             this.visitorRepository = visitorRepository;
             this.ticketTypeRepository = ticketTypeRepository;
             this.ticketRepository = ticketRepository;
+            this.clock = clock;
         }
 
         public async Task<Result<CreateTicketResponse>> ExecuteAsync(CreateTicketRequest request)
@@ -40,7 +41,7 @@ namespace ZOOZoo.Application.Services
                 return Result<CreateTicketResponse>.Failure(
                     ApplicationError.NotFound("TicketType.NotFound", $"Тип билета с ID {request.TicketTypeId} не найден."));
 
-            var createdAt = DateTime.Now;
+            var createdAt = clock.Now;
 
             if (request.ValidFrom >= request.ValidTo)
                 return Result<CreateTicketResponse>.Failure(
@@ -80,7 +81,8 @@ namespace ZOOZoo.Application.Services
                     validFrom: request.ValidFrom,
                     validTo: request.ValidTo,
                     price: price,
-                    createdAt: createdAt);
+                    createdAt: createdAt,
+                    currentTime: createdAt);
             }
             catch (ArgumentException ex)
             {
