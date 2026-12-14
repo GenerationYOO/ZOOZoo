@@ -15,10 +15,25 @@ public sealed class AnimalsController : ControllerBase
         this.moveAnimalService = moveAnimalService;
     }
 
+    /// <summary>Перемещает животное в указанную зону.</summary>
+    /// <param name="id">Обязательный идентификатор животного.</param>
+    /// <param name="body">Тело запроса с обязательным идентификатором новой зоны.</param>
+    /// <response code="200">Животное перемещено.</response>
+    /// <response code="400">Некорректный идентификатор или тело запроса.</response>
+    /// <response code="404">Животное или зона не найдены.</response>
+    /// <response code="409">Перемещение невозможно из-за конфликта состояния.</response>
+    /// <response code="422">Перемещение нарушает бизнес-правила.</response>
+    /// <response code="500">Внутренняя ошибка.</response>
     [HttpPatch("{id:int}/zone")]
+    [ProducesResponseType(typeof(MoveAnimalResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> MoveAnimal(
-        int id,
-        [FromBody] MoveAnimalBody body)
+        [FromRoute] int id,
+        [FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Disallow)] MoveAnimalBody body)
     {
         var request = new MoveAnimalRequest
         {
@@ -41,5 +56,10 @@ public sealed class AnimalsController : ControllerBase
         };
     }
 
-    public sealed record MoveAnimalBody(int NewZoneId);
+    /// <summary>Тело запроса на перемещение животного.</summary>
+    public sealed record MoveAnimalBody
+    {
+        /// <summary>Обязательный идентификатор зоны назначения.</summary>
+        public required int NewZoneId { get; init; }
+    }
 }

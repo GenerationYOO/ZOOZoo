@@ -15,7 +15,15 @@ public sealed class ZonesController : ControllerBase
         this.getZonesQueryService = getZonesQueryService;
     }
 
+    /// <summary>Возвращает список зон с необязательными фильтрами.</summary>
+    /// <param name="query">Необязательные фильтры по названию, доступности и политикам зоны.</param>
+    /// <response code="200">Список зон.</response>
+    /// <response code="400">Некорректное значение фильтра.</response>
+    /// <response code="500">Внутренняя ошибка.</response>
     [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyList<ZoneReadModel>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Get([FromQuery] GetZonesQuery query)
     {
         var result = await getZonesQueryService.ExecuteAsync(query);

@@ -15,8 +15,22 @@ public sealed class TicketsController : ControllerBase
         this.createTicketService = createTicketService;
     }
 
+    /// <summary>Создаёт билет для посетителя.</summary>
+    /// <param name="body">Идентификаторы посетителя и типа билета, даты начала и окончания действия.</param>
+    /// <response code="201">Билет создан.</response>
+    /// <response code="400">Некорректные данные запроса.</response>
+    /// <response code="404">Посетитель или тип билета не найден.</response>
+    /// <response code="409">Билет конфликтует с существующими данными.</response>
+    /// <response code="422">Создание билета нарушает бизнес-правила.</response>
+    /// <response code="500">Внутренняя ошибка.</response>
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateTicketBody body)
+    [ProducesResponseType(typeof(CreateTicketResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> Create([FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Disallow)] CreateTicketBody body)
     {
         var request = new CreateTicketRequest
         {
@@ -42,9 +56,19 @@ public sealed class TicketsController : ControllerBase
         };
     }
 
-    public sealed record CreateTicketBody(
-        int VisitorId,
-        int TicketTypeId,
-        DateTime ValidFrom,
-        DateTime ValidTo);
+    /// <summary>Тело запроса на создание билета.</summary>
+    public sealed record CreateTicketBody
+    {
+        /// <summary>Обязательный идентификатор посетителя.</summary>
+        public required int VisitorId { get; init; }
+
+        /// <summary>Обязательный идентификатор типа билета.</summary>
+        public required int TicketTypeId { get; init; }
+
+        /// <summary>Обязательные дата и время начала действия.</summary>
+        public required DateTime ValidFrom { get; init; }
+
+        /// <summary>Обязательные дата и время окончания действия.</summary>
+        public required DateTime ValidTo { get; init; }
+    }
 }
