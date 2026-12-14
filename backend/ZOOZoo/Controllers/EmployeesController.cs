@@ -15,8 +15,23 @@ public sealed class EmployeesController : ControllerBase
         this.changeRoleService = changeRoleService;
     }
 
+    /// <summary>Изменяет роль сотрудника.</summary>
+    /// <param name="id">Обязательный идентификатор сотрудника.</param>
+    /// <param name="body">Тело запроса с новой ролью.</param>
+    /// <response code="200">Роль изменена.</response>
+    /// <response code="400">Некорректное значение роли.</response>
+    /// <response code="404">Сотрудник не найден.</response>
+    /// <response code="409">Изменение невозможно из-за конфликта состояния.</response>
+    /// <response code="422">Изменение нарушает бизнес-правила.</response>
+    /// <response code="500">Внутренняя ошибка.</response>
     [HttpPatch("{id:int}/role")]
-    public async Task<IActionResult> ChangeRole(int id, [FromBody] ChangeRoleBody body)
+    [ProducesResponseType(typeof(ChangeEmployeeRoleResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> ChangeRole([FromRoute] int id, [FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Disallow)] ChangeRoleBody body)
     {
         var request = new ChangeEmployeeRoleRequest
         {
@@ -40,5 +55,10 @@ public sealed class EmployeesController : ControllerBase
         };
     }
 
-    public sealed record ChangeRoleBody(ZOOZoo.Domain.Enums.EmployeeRole NewRole);
+    /// <summary>Тело запроса на изменение роли сотрудника.</summary>
+    public sealed record ChangeRoleBody
+    {
+        /// <summary>Обязательная новая роль сотрудника.</summary>
+        public required ZOOZoo.Domain.Enums.EmployeeRole NewRole { get; init; }
+    }
 }

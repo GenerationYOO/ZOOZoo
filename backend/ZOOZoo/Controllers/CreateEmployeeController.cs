@@ -15,13 +15,21 @@ public sealed class CreateEmployeeController : ControllerBase
         this.service = service;
     }
 
+    /// <summary>Создаёт сотрудника.</summary>
+    /// <param name="request">Данные нового сотрудника; все обязательные поля указаны в схеме DTO.</param>
+    /// <response code="201">Сотрудник создан; возвращён его идентификатор.</response>
+    /// <response code="400">Некорректные данные сотрудника.</response>
+    /// <response code="500">Внутренняя ошибка.</response>
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateEmployeeRequest request)
+    [ProducesResponseType(typeof(CreateEmployeeResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> Create([FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Disallow)] CreateEmployeeRequest request)
     {
         var result = await service.CreateEmployeeAsync(request);
 
         if (result.IsSuccess)
-            return StatusCode(StatusCodes.Status201Created, new { id = result.Value });
+            return StatusCode(StatusCodes.Status201Created, new CreateEmployeeResponse(result.Value));
 
         return result.Error!.Type switch
         {
@@ -29,4 +37,8 @@ public sealed class CreateEmployeeController : ControllerBase
             _ => StatusCode(500, result.Error)
         };
     }
+
+    /// <summary>Ответ на создание сотрудника.</summary>
+    /// <param name="Id">Идентификатор созданного сотрудника.</param>
+    public sealed record CreateEmployeeResponse(int Id);
 }

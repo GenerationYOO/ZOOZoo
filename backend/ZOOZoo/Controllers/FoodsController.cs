@@ -15,7 +15,15 @@ public sealed class FoodsController : ControllerBase
         this.getFoodsQueryService = getFoodsQueryService;
     }
 
+    /// <summary>Возвращает список кормов с необязательными фильтрами.</summary>
+    /// <param name="query">Необязательные фильтры по названию, категории и доступности.</param>
+    /// <response code="200">Список кормов.</response>
+    /// <response code="400">Некорректное значение фильтра.</response>
+    /// <response code="500">Внутренняя ошибка.</response>
     [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyList<FoodReadModel>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApplicationError), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Get([FromQuery] GetFoodsQuery query)
     {
         var result = await getFoodsQueryService.ExecuteAsync(query);

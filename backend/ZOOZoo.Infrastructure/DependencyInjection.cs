@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using ZOOZoo.Application.Abstractions.Repositories;
+using ZOOZoo.Application.Queries.Repositories;
+using ZOOZoo.Infrastructure.Repositories;
 
 namespace ZOOZoo.Infrastructure
 {
@@ -14,8 +14,23 @@ namespace ZOOZoo.Infrastructure
         {
             services.AddDbContext<ZooDbContext>(options =>
                 options.UseNpgsql(connectionString));
-            // Здесь зарегистрируем реализации репозиториев:
-            // services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+
+            services.AddScoped<IAnimalRepository, AnimalRepository>();
+            services.AddScoped<IVisitorRepository, VisitorRepository>();
+            services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+            services.AddScoped<IZoneRepository, ZoneRepository>();
+            services.AddScoped<ISpeciesRepository, SpeciesRepository>();
+            services.AddScoped<ITicketTypeRepository, TicketTypeRepository>();
+            services.AddScoped<ITicketRepository, TicketRepository>();
+            services.AddScoped<IFoodRepository, FoodRepository>();
+
+            services.AddScoped<IAnimalQueryRepository, AnimalQueryRepository>();
+            services.AddScoped<IZoneQueryRepository, ZoneQueryRepository>();
+            services.AddScoped<IEmployeeQueryRepository, EmployeeQueryRepository>();
+            services.AddScoped<IVisitorQueryRepository, VisitorQueryRepository>();
+            services.AddScoped<ITicketTypeQueryRepository, TicketTypeQueryRepository>();
+            services.AddScoped<IFoodQueryRepository, FoodQueryRepository>();
+
             return services;
         }
     }
