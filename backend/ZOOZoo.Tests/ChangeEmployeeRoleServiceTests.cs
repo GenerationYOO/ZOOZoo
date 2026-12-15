@@ -23,6 +23,37 @@ public class ChangeEmployeeRoleServiceTests
     private static Employee NewEmployee(int id = 1, EmployeeRole role = EmployeeRole.Guide) =>
         new(id, "Пётр", role, isAvailable: true);
 
+    private void VerifyNoChanges()
+    {
+        employees.Verify(r => r.UpdateAsync(It.IsAny<Employee>()), Times.Never);
+        employees.Verify(r => r.SaveChangesAsync(), Times.Never);
+    }
+
+    [Test]
+    public async Task Execute_NullRequest_ReturnsValidationError()
+    {
+        var result = await sut.ExecuteAsync(null!);
+
+        Assert.That(result.IsFailure, Is.True);
+        Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.ValidationError));
+        Assert.That(result.Error.Code, Is.EqualTo("Employee.NullRequest"));
+        VerifyNoChanges();
+    }
+
+    [TestCase(0)]
+    [TestCase(-1)]
+    public async Task Execute_InvalidEmployeeId_ReturnsValidationError(int employeeId)
+    {
+        var request = new ChangeEmployeeRoleRequest { EmployeeId = employeeId, NewRole = EmployeeRole.Zookeeper };
+
+        var result = await sut.ExecuteAsync(request);
+
+        Assert.That(result.IsFailure, Is.True);
+        Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.ValidationError));
+        Assert.That(result.Error.Code, Is.EqualTo("Employee.InvalidId"));
+        VerifyNoChanges();
+    }
+
     [Test]
     public async Task Execute_EmployeeNotFound_ReturnsNotFound()
     {
@@ -37,13 +68,14 @@ public class ChangeEmployeeRoleServiceTests
         Assert.That(result.IsFailure, Is.True);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.NotFound));
         Assert.That(result.Error.Code, Is.EqualTo("Employee.NotFound"));
-        employees.Verify(r => r.SaveChangesAsync(), Times.Never);
+        VerifyNoChanges();
     }
 
     [Test]
     public async Task Execute_InvalidRole_ReturnsValidationError_AndDoesNotSave()
     {
-        employees.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(NewEmployee());
+        var employee = NewEmployee(role: EmployeeRole.Guide);
+        employees.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(employee);
 
         var result = await sut.ExecuteAsync(new ChangeEmployeeRoleRequest
         {
@@ -54,8 +86,8 @@ public class ChangeEmployeeRoleServiceTests
         Assert.That(result.IsFailure, Is.True);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.ValidationError));
         Assert.That(result.Error.Code, Is.EqualTo("Employee.InvalidRole"));
-        employees.Verify(r => r.UpdateAsync(It.IsAny<Employee>()), Times.Never);
-        employees.Verify(r => r.SaveChangesAsync(), Times.Never);
+        Assert.That(employee.RoleName, Is.EqualTo(EmployeeRole.Guide));
+        VerifyNoChanges();
     }
 
     [Test]
