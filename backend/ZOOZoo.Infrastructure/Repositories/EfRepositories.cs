@@ -50,7 +50,10 @@ public sealed class TicketTypeRepository(ZooDbContext context) : ITicketTypeRepo
 
 public sealed class TicketRepository(ZooDbContext context) : ITicketRepository
 {
-    public Task<Ticket?> GetByIdAsync(int id) => context.Tickets.FirstOrDefaultAsync(x => x.Id == id);
+    public Task<Ticket?> GetByIdAsync(int id) =>
+    context.Tickets
+        .Include(ticket => ticket.TicketType)
+        .FirstOrDefaultAsync(ticket => ticket.Id == id);
     public Task AddAsync(Ticket ticket) => context.Tickets.AddAsync(ticket).AsTask();
     public Task SaveChangesAsync() => context.SaveChangesAsync();
 }
