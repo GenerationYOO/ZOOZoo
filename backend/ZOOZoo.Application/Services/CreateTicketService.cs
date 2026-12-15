@@ -92,7 +92,7 @@ namespace ZOOZoo.Application.Services
 
             await ticketRepository.AddAsync(ticket);
             await ticketRepository.SaveChangesAsync();
-
+                        
             return Result<CreateTicketResponse>.Success(new CreateTicketResponse(
                 Id: ticket.Id,
                 VisitorId: ticket.VisitorId,

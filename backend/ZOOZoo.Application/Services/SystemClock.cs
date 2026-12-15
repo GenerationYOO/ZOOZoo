@@ -4,5 +4,5 @@ namespace ZOOZoo.Application.Services;
 
 public sealed class SystemClock(TimeProvider timeProvider) : IClock
 {
-    public DateTime Now => timeProvider.GetLocalNow().LocalDateTime;
+    public DateTime Now => timeProvider.GetUtcNow().UtcDateTime;
 }
