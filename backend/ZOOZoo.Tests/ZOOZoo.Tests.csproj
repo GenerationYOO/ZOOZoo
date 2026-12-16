@@ -24,6 +24,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ZOOZoo.Domain\ZOOZoo.Domain.csproj" />
     <ProjectReference Include="..\ZOOZoo.Application\ZOOZoo.Application.csproj" />
+    <ProjectReference Include="..\ZOOZoo.Infrastructure\ZOOZoo.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
