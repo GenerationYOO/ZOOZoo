@@ -44,6 +44,12 @@ public class CreateTicketServiceTests
         ValidTo = currentTime.Date.AddDays(31)
     };
 
+    private void VerifyNoTicketSaved()
+    {
+        tickets.Verify(r => r.AddAsync(It.IsAny<Ticket>()), Times.Never);
+        tickets.Verify(r => r.SaveChangesAsync(), Times.Never);
+    }
+
     [Test]
     public async Task Execute_VisitorNotFound_ReturnsNotFound()
     {
@@ -54,7 +60,7 @@ public class CreateTicketServiceTests
         Assert.That(result.IsFailure, Is.True);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.NotFound));
         Assert.That(result.Error.Code, Is.EqualTo("Visitor.NotFound"));
-        tickets.Verify(r => r.SaveChangesAsync(), Times.Never);
+        VerifyNoTicketSaved();
     }
 
     [Test]
@@ -68,7 +74,7 @@ public class CreateTicketServiceTests
         Assert.That(result.IsFailure, Is.True);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.NotFound));
         Assert.That(result.Error.Code, Is.EqualTo("TicketType.NotFound"));
-        tickets.Verify(r => r.SaveChangesAsync(), Times.Never);
+        VerifyNoTicketSaved();
     }
 
     [Test]
@@ -88,7 +94,48 @@ public class CreateTicketServiceTests
         Assert.That(result.IsFailure, Is.True);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.ValidationError));
         Assert.That(result.Error.Code, Is.EqualTo("Ticket.InvalidPeriod"));
-        tickets.Verify(r => r.SaveChangesAsync(), Times.Never);
+        VerifyNoTicketSaved();
+    }
+
+    [TestCase(-1)]
+    [TestCase(0)]
+    public async Task Execute_ValidityEndsAtOrBeforeCreation_RejectsTicket(int minutesFromNow)
+    {
+        visitors.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(NewVisitor());
+        ticketTypes.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(NewTicketType(1, 100m, PricingStrategy.Fixed));
+        var request = ValidRequest() with
+        {
+            ValidFrom = currentTime.AddDays(-1),
+            ValidTo = currentTime.AddMinutes(minutesFromNow)
+        };
+
+        var result = await sut.ExecuteAsync(request);
+
+        Assert.That(result.IsFailure, Is.True);
+        Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.ValidationError));
+        Assert.That(result.Error.Code, Is.EqualTo("Ticket.InvalidPeriod"));
+        VerifyNoTicketSaved();
+    }
+
+    [TestCase(2, 0)]
+    [TestCase(3, 50)]
+    [TestCase(17, 50)]
+    [TestCase(18, 100)]
+    public async Task Execute_AgeBasedStrategy_SavesPriceForAgeAtStart(int ageAtStart, int expectedPrice)
+    {
+        var request = ValidRequest();
+        var birthDate = DateOnly.FromDateTime(request.ValidFrom).AddYears(-ageAtStart);
+        var visitor = new Visitor(1, "Анна", birthDate, DateOnly.FromDateTime(currentTime));
+        visitors.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(visitor);
+        ticketTypes.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(NewTicketType(1, 100m, PricingStrategy.AgeBased));
+
+        var result = await sut.ExecuteAsync(request);
+
+        Assert.That(result.IsSuccess, Is.True);
+        Assert.That(result.Value.Price, Is.EqualTo(expectedPrice));
+        tickets.Verify(r => r.AddAsync(It.Is<Ticket>(t =>
+            t.Price == expectedPrice && t.CreatedAt == currentTime && t.VisitorId == visitor.Id)), Times.Once);
+        tickets.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
 
     [Test]
@@ -116,6 +163,6 @@ public class CreateTicketServiceTests
         Assert.That(result.IsFailure, Is.True);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.ConfigurationError));
         Assert.That(result.Error.Code, Is.EqualTo("PricingStrategy.NotSupported"));
-        tickets.Verify(r => r.SaveChangesAsync(), Times.Never);
+        VerifyNoTicketSaved();
     }
 }

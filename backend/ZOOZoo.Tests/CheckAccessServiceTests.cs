@@ -10,12 +10,13 @@ using ZOOZoo.Domain.ValueObjects;
 
 namespace ZOOZoo.Tests;
 
+[FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
 public class CheckAccessServiceTests
 {
     private static readonly DateTime currentTime = new(2026, 6, 15, 10, 0, 0);
-    private readonly Mock<IVisitorRepository> visitors = new();
-    private readonly Mock<ITicketRepository> tickets = new();
-    private readonly Mock<IZoneRepository> zones = new();
+    private readonly Mock<IVisitorRepository> visitors = new(MockBehavior.Strict);
+    private readonly Mock<ITicketRepository> tickets = new(MockBehavior.Strict);
+    private readonly Mock<IZoneRepository> zones = new(MockBehavior.Strict);
     private readonly Mock<IClock> clock = new();
     private readonly CheckAccessService sut;
 
@@ -48,6 +49,47 @@ public class CheckAccessServiceTests
         Assert.That(result.IsFailure, Is.True);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.ValidationError));
         Assert.That(result.Error.Code, Is.EqualTo("Access.NullRequest"));
+    }
+
+    [TestCase(0, 1, 1)]
+    [TestCase(1, -1, 1)]
+    [TestCase(1, 1, 0)]
+    public async Task ExecuteAsync_InvalidId_ReturnsValidationFailure(int visitorId, int ticketId, int zoneId)
+    {
+        var result = await sut.ExecuteAsync(NewRequest(visitorId, ticketId, zoneId));
+
+        Assert.That(result.IsFailure, Is.True);
+        Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.ValidationError));
+        Assert.That(result.Error.Code, Is.EqualTo("Access.InvalidId"));
+    }
+
+    [TestCase(2, 1, 1, "Посетитель не найден.")]
+    [TestCase(1, 2, 1, "Билет не найден.")]
+    [TestCase(1, 1, 2, "Зона не найдена.")]
+    public async Task ExecuteAsync_MissingEntity_DeniesAccess(int visitorId, int ticketId, int zoneId, string reason)
+    {
+        var visitor = NewVisitor();
+        Setup(visitor, NewTicket(visitor, AccessLevel.Basic), NewZone());
+        visitors.Setup(r => r.GetByIdAsync(2)).ReturnsAsync((Visitor?)null);
+        tickets.Setup(r => r.GetByIdAsync(2)).ReturnsAsync((Ticket?)null);
+        zones.Setup(r => r.GetByIdAsync(2)).ReturnsAsync((Zone?)null);
+
+        var result = await sut.ExecuteAsync(NewRequest(visitorId, ticketId, zoneId));
+
+        AssertDenied(result, reason);
+    }
+
+    [Test]
+    public async Task ExecuteAsync_AtOpeningOnMinimumAgeBirthday_AllowsAccess()
+    {
+        var visitor = NewVisitor(birthDate: new DateOnly(2008, 6, 15));
+        Setup(visitor, NewTicket(visitor, AccessLevel.Basic), NewZone(minimumAge: 18));
+        clock.SetupGet(c => c.Now).Returns(currentTime.Date.AddHours(9));
+
+        var result = await sut.ExecuteAsync(NewRequest());
+
+        Assert.That(result.IsSuccess, Is.True);
+        Assert.That(result.Value.IsAllowed, Is.True);
     }
 
     [Test]
@@ -91,11 +133,12 @@ public class CheckAccessServiceTests
         AssertDenied(result, "Зона недоступна.");
     }
 
-    [Test]
-    public async Task ExecuteAsync_WhenZoneIsClosed_DeniesAccess()
+    [TestCase(18)]
+    [TestCase(20)]
+    public async Task ExecuteAsync_WhenZoneIsClosed_DeniesAccess(int hour)
     {
         var visitor = NewVisitor();
-        clock.SetupGet(value => value.Now).Returns(currentTime.Date.AddHours(20));
+        clock.SetupGet(value => value.Now).Returns(currentTime.Date.AddHours(hour));
         Setup(visitor, NewTicket(visitor, AccessLevel.Basic), NewZone());
 
         var result = await sut.ExecuteAsync(NewRequest());
